@@ -71,3 +71,27 @@ function buildCarousel(el,slides,onActivate){
   go(0);
   return {go:go,get index(){return i}};
 }
+
+/* Visit beacon: tells the platform how many people opened the download site.
+   One visit per page per session. No IP, no cookies, no identifier is sent —
+   the platform builds its own visitor hash on the server. */
+(function(){
+  try{
+    var ENDPOINT='https://lms-attendo.vercel.app/api/visits';
+    var SEEN='dl-visits-sent';
+    var p=(location.pathname||'/').replace(/\/index\.html$/,'/').replace(/\.html$/,'');
+    if(!p)p='/';
+    var sent=[];try{sent=JSON.parse(sessionStorage.getItem(SEEN)||'[]')}catch(e){sent=[]}
+    if(sent.indexOf(p)>=0)return;
+    sent.push(p);
+    try{sessionStorage.setItem(SEEN,JSON.stringify(sent.slice(-20)))}catch(e){}
+    var body=JSON.stringify({path:p,platform:'web',site:'download'});
+    // text/plain keeps this a simple request: no preflight to lose.
+    if(navigator.sendBeacon){
+      try{
+        if(navigator.sendBeacon(ENDPOINT,new Blob([body],{type:'text/plain;charset=UTF-8'})))return;
+      }catch(e){}
+    }
+    fetch(ENDPOINT,{method:'POST',mode:'cors',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:body,keepalive:true}).catch(function(){});
+  }catch(e){}
+})();
