@@ -77,7 +77,7 @@ function buildCarousel(el,slides,onActivate){
    the platform builds its own visitor hash on the server. */
 (function(){
   try{
-    var ENDPOINT='https://lms-attendo.vercel.app/api/visits';
+    var ENDPOINT='https://attendo-lms.vercel.app/api/visits';
     var SEEN='dl-visits-sent';
     var p=(location.pathname||'/').replace(/\/index\.html$/,'/').replace(/\.html$/,'');
     if(!p)p='/';
